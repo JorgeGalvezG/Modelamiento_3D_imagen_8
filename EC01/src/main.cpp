@@ -10,6 +10,7 @@ static float rotX = 20.0f, rotY = -30.0f;
 static float panX = 0.0f, panY = 0.0f;
 static float zoom = 1.0f;
 static bool wireframe = false;
+static bool showDimensions = false;
 static double lastMouseX = 0, lastMouseY = 0;
 static bool dragging = false;
 static int winW = 800, winH = 600;
@@ -21,6 +22,35 @@ static void display() {
     glClearColor(0.15f, 0.15f, 0.18f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // Draw beautiful background gradient in 2D screenspace first
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(-1.0, 1.0, -1.0, 1.0, -1.0, 1.0);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+
+    glBegin(GL_QUADS);
+    // Dark bottom: very deep blue-black
+    glColor3f(0.03f, 0.03f, 0.06f);
+    glVertex2f(-1.0f, -1.0f);
+    glVertex2f(1.0f, -1.0f);
+    // Light top: deep indigo/violet/grey
+    glColor3f(0.15f, 0.15f, 0.22f);
+    glVertex2f(1.0f, 1.0f);
+    glVertex2f(-1.0f, 1.0f);
+    glEnd();
+
+    glEnable(GL_DEPTH_TEST);
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+
+    // Set up standard 3D projection
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
     gluPerspective(45.0, (double)winW / winH, 1.0, 500.0);
@@ -40,6 +70,13 @@ static void display() {
     GLfloat diffuse[] = { 0.9f, 0.9f, 0.9f, 1.0f };
     glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuse);
 
+    // 1. Draw static world space elements (fixed references)
+    drawAxis();
+    drawBackgroundSpace();
+
+    // 2. Draw transformed model elements (block)
+    glPushMatrix();
+
     // Pan translation
     glTranslatef(panX, panY, 0);
 
@@ -50,8 +87,9 @@ static void display() {
     glScalef(zoom, zoom, zoom);
     glTranslatef(-CENTER_X, -CENTER_Y, -CENTER_Z);
 
-    drawAxis();
-    drawModel(wireframe);
+    drawModel(wireframe, showDimensions);
+
+    glPopMatrix();
 }
 
 static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
@@ -65,6 +103,7 @@ static void keyCallback(GLFWwindow* window, int key, int scancode, int action, i
         case GLFW_KEY_LEFT:  rotY -= 5; break;
         case GLFW_KEY_RIGHT: rotY += 5; break;
         case GLFW_KEY_W: wireframe = !wireframe; break;
+        case GLFW_KEY_M: showDimensions = !showDimensions; break;
         case GLFW_KEY_R:
             rotX = 20; rotY = -30; panX = 0; panY = 0; zoom = 1.0f;
             break;
@@ -156,6 +195,7 @@ int main() {
     std::cout << "   * S / E: Traslacion (Pan) en Y\n";
     std::cout << "   * +/- o Scroll Mouse: Zoom\n";
     std::cout << "   * W: Activar/Desactivar modo alambre (Wireframe)\n";
+    std::cout << "   * M: Activar/Desactivar visualizacion de medidas (Dimensiones)\n";
     std::cout << "   * R: Reiniciar camara y transformaciones\n";
     std::cout << "   * ESC: Salir del programa\n";
     std::cout << " - Mouse:\n";
