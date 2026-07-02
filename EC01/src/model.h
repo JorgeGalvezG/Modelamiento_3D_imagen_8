@@ -1,12 +1,12 @@
 #pragma once
 #include <GL/gl.h>
 
-// Draws the local coordinate axis and origin point
+// Dibuja los ejes de coordenadas locales y el punto del origen global
 void drawAxis();
 
-// Draws the complete 3D model
+// Dibuja el modelo 3D completo de la pieza
 void drawModel(bool wireframe, bool showDimensions);
 
-// Draws the 3D background workspace environment (ground grid and wall cages)
+// Dibuja el entorno tridimensional de referencia (rejilla de suelo y guías en las paredes de fondo)
 void drawBackgroundSpace();
 
